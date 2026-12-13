@@ -90,7 +90,7 @@ nav [aria-current]:after{content:"";position:absolute;width:22px;left:50%;margin
 @keyframes beat{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
 main{min-height:70vh}
 .hero{height:calc(var(--sky) * .56);display:flex;flex-direction:column;justify-content:center;padding-bottom:1vw}
-.motto{font:italic clamp(17px,1.37vw,24px)/1.4 Georgia,"Times New Roman",serif;color:#d2dff2;letter-spacing:.018em;margin-bottom:10px;text-shadow:0 1px 5px #000;max-width:58%;overflow-wrap:anywhere}
+.motto{font:italic clamp(17px,1.37vw,24px)/1.4 Georgia,"Times New Roman","Songti SC","SimSun",serif;font-synthesis:none;color:#d2dff2;letter-spacing:.055em;margin-bottom:10px;text-shadow:0 1px 5px #000;max-width:58%;overflow-wrap:anywhere}
 .date-row{justify-content:flex-start;gap:30px}
 h1{font-size:clamp(56px,4.8vw,86px);font-weight:500;letter-spacing:-.04em;line-height:1.16}
 .date-pick{gap:0;font-size:inherit;letter-spacing:inherit;font-weight:inherit;line-height:inherit}
@@ -176,7 +176,9 @@ h1{font-size:clamp(56px,4.8vw,86px);font-weight:500;letter-spacing:-.04em;line-h
 .trail{color:var(--muted)}
 .more{gap:7px;margin:56px auto 15px;font-size:14px;letter-spacing:.05em;color:#c3d9ff;border-radius:30px;border:1px solid #354466;padding:11px 24px;background:#101829}
 .more:hover{background:#1e2f50}
-footer{gap:23px;padding:23px 0 40px;margin-top:60px;border-top:1px solid var(--line);font-size:13px;justify-content:flex-start;color:var(--muted)}
+footer{gap:23px;flex-wrap:wrap;padding:23px 0 40px;margin-top:60px;border-top:1px solid var(--line);font-size:13px;justify-content:flex-start;color:var(--muted)}
+.footer-quote{flex:0 0 100%;margin-top:8px;text-align:center;font:italic clamp(14px,1.18vw,19px)/1.6 Georgia,"Times New Roman",serif;color:#b9c9e1;letter-spacing:.015em;overflow-wrap:anywhere}
+.footer-quote:empty{display:none}
 .top-link{margin-left:auto}
 footer a:hover,footer button:hover,.text-link:hover{color:#e6f4ff}
 

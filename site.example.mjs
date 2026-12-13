@@ -6,4 +6,5 @@ export default {
   douban: 'demo-user',
   repo: 'example-user/example-site',
   quote: '',
+  footerQuote: '',
 }

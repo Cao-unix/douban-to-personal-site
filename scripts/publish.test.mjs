@@ -21,3 +21,10 @@ test('只写入展示配置，并转义标题和句子',()=>{
     {name:'<B>',quote:'</template> & "test"',secret:'private'})
   assert.equal(html,'<h1>&lt;B&gt;</h1><template>&lt;/template&gt; &amp; &quot;test&quot;</template>')
 })
+
+test('首页和页脚的句子分别设置，旧配置不显示页脚句子',()=>{
+  const template='<template>{{quote}}</template><p>{{footerQuote}}</p>'
+  const settings={quote:'At the top'}
+  assert.equal(renderHTML(template,tmpdir(),settings),'<template>At the top</template><p></p>')
+  assert.equal(renderHTML(template,tmpdir(),{...settings,footerQuote:'A & B'}),'<template>At the top</template><p>A &amp; B</p>')
+})

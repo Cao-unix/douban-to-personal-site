@@ -13,8 +13,8 @@ function escape(value) {
   return String(value).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 }
 export function renderHTML(text,root,settings=site) {
-  const {name,quote='',douban,repo}=settings
+  const {name,quote='',footerQuote='',douban,repo}=settings
   const {scene,files}=backdrop(root)
-  const vars={name,quote,douban,repo,scene,backdrop:files[0]}
+  const vars={name,quote,footerQuote,douban,repo,scene,backdrop:files[0]}
   return text.replace(/\{\{(\w+)\}\}/g,(_,key)=>escape(vars[key]))
 }
