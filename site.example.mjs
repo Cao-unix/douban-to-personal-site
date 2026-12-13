@@ -7,4 +7,5 @@ export default {
   repo: 'example-user/example-site',
   quote: '',
   footerQuote: '',
+  guestbook: { endpoint: '', posts: [] },
 }

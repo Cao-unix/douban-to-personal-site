@@ -37,7 +37,7 @@ svg{flex-shrink:0}
 [data-scene="space"] .universe{background:url('./assets/space.webp') center top/cover no-repeat}
 [data-scene="custom"] .universe{background:url('./assets/background.webp') center center/cover no-repeat}
 .camp>div{position:absolute;background-size:100% 100%}
-.distant{inset:-1.75%;opacity:.48;filter:drop-shadow(0 0 4px #85bdff);background-image:url('./assets/wall/stars.webp');animation:orbit 350s linear infinite}
+.distant{inset:-1.75%;opacity:.48;mix-blend-mode:screen;mask-image:radial-gradient(ellipse,#000 58%,transparent 71%);background-image:url('./assets/wall/stars.webp');animation:orbit 350s linear infinite}
 .aurora{inset:-.4%;background-image:url('./assets/wall/aurora.webp');animation:aurora 11s ease-in-out alternate infinite}
 .camp:after{content:"";position:absolute;left:26%;top:45%;width:10%;height:1px;opacity:0;background:linear-gradient(90deg,transparent,#a9deff73 77%,#f2fbff);filter:drop-shadow(0 0 3px #91c7ff);transform-origin:right;animation:interloper 31s 4s linear infinite}
 @keyframes interloper{0%{opacity:0;transform:rotate(14deg) scaleX(.2)}1%{opacity:.78}4.6%{opacity:0;transform:translate(210%,5vw) rotate(14deg)}100%{opacity:0}}
@@ -183,11 +183,14 @@ footer{gap:23px;flex-wrap:wrap;padding:23px 0 40px;margin-top:60px;border-top:1p
 footer a:hover,footer button:hover,.text-link:hover{color:#e6f4ff}
 
 /* Guestbook */
+.compose-toggle{display:none}
 .guestbook{display:grid;align-items:start;gap:clamp(32px,6vw,86px);grid-template-columns:.95fr 1.1fr}
 #message{padding:clamp(26px,3vw,44px);background:#0c1526ad;border:1px solid var(--line);border-radius:19px;backdrop-filter:blur(20px)}
 #message h2,.board h2,dialog h2{font-weight:600;font-size:24px;line-height:1.4;gap:12px;justify-content:flex-start;overflow-wrap:anywhere}
 #message label{display:block;font-size:14px;margin-top:22px}
-#message input,#message textarea,.field{width:100%;padding:12px 14px;background:#050c19a8;border:1px solid var(--line);border-radius:9px;font-size:16px;display:block;resize:vertical;margin-top:8px;transition:border-color .2s;outline:0}
+#message input:not([type=hidden]),#message textarea,.field{width:100%;padding:12px 14px;background:#050c19a8;border:1px solid var(--line);border-radius:9px;font-size:16px;display:block;resize:vertical;margin-top:8px;transition:border-color .2s;outline:0}
+#message [aria-invalid=true]{border-color:#f0a776}
+#message:has([aria-invalid=true]) small{color:#ffcca5}
 ::placeholder{color:#8591a9}
 #message :is(input,textarea):focus,.field:focus-within{border-color:#719ef9;box-shadow:0 0 0 3px #4b86ff14}
 #message small{display:block;margin:18px 0;line-height:1.8;color:var(--muted)}
@@ -196,8 +199,13 @@ footer a:hover,footer button:hover,.text-link:hover{color:#e6f4ff}
 .write-for{margin-top:15px;font-size:14px;color:var(--blue)}
 .board{justify-content:space-between;border-bottom:1px solid var(--line);padding:18px 0}
 .message{padding:23px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.message header{display:flex;align-items:baseline;gap:12px;font-size:13px;color:var(--muted);margin-bottom:9px}
+.message header{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--muted);margin-bottom:9px}
 .message header b{color:var(--ink);font-size:16px}
+.message header time{font-variant-numeric:tabular-nums}
+.host-message header time{margin-left:auto}
+.host-tag{font-size:12px;letter-spacing:.08em;border-radius:5px;color:#b4d4ff;background:#69a6ff1c;border:1px solid #8fc0fd45;padding:1px 6px}
+.host-message p{font-size:clamp(16px,1.24vw,19px);color:#e8efff;letter-spacing:.02em}
+.guestbook>section,.guestbook>form{min-width:0}
 .message header a,.message header button{margin-left:auto;white-space:nowrap}
 .message p{white-space:pre-wrap;line-height:1.95}
 .message .text-link{margin-bottom:5px;margin-left:-.5em}
@@ -316,6 +324,12 @@ dialog::backdrop{background:#01030bb3;backdrop-filter:blur(6px)}
   .period h2{font-size:25px}
   .period-title{margin-bottom:24px}
   .guestbook{grid-template-columns:100%;gap:20px}
+  #message h2,.compose-toggle[aria-expanded=false]+#compose-fields{display:none}
+  #message:has(.compose-toggle[aria-expanded=false]){padding-block:0}
+  .compose-toggle{display:flex;align-items:center;gap:10px;width:100%;font-size:17px;font-weight:600;min-height:58px}
+  .compose-toggle svg:last-child{margin-left:auto;color:var(--muted)}
+  .compose-toggle[aria-expanded=true]{margin-top:-15px}
+  .compose-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
   .detail-content{padding:45px 30px 30px}
   .detail-content h2{font-size:24px}
   footer{gap:14px;flex-wrap:wrap;font-size:12px}

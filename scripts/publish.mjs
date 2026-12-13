@@ -73,7 +73,7 @@ export function publish() {
     if(!remote.has_pages){
       api(endpoint+'/pages','--method','POST','-f','source[branch]=main','-f','source[path]=/')
     }
-    if(!remote.has_issues)console.log('请在仓库中启用 Issues 以使用留言簿。')
+    if(!site.guestbook?.endpoint && !remote.has_issues)console.log('如需接收访客留言，请配置 guestbook.endpoint 或在仓库中启用 Issues。')
     const [owner,projectName]=repo.split('/')
     console.log('https://'+owner.toLowerCase()+'.github.io/'+(projectName.toLowerCase()===owner.toLowerCase()+'.github.io'?'':projectName+'/'))
   }finally{

@@ -15,6 +15,12 @@ function escape(value) {
 export function renderHTML(text,root,settings=site) {
   const {name,quote='',footerQuote='',douban,repo}=settings
   const {scene,files}=backdrop(root)
-  const vars={name,quote,footerQuote,douban,repo,scene,backdrop:files[0]}
+  const {endpoint='',posts=[]}=settings.guestbook || {}
+  if(endpoint) {
+    const url=new URL(endpoint)
+    if(url.protocol!=='https:' || url.username || url.password || url.search || url.hash) throw Error('留言接口应为公开的 HTTPS 地址。')
+  }
+  const guestbook=JSON.stringify({endpoint,posts:posts.map(({date,body})=>({name,date,body}))})
+  const vars={name,quote,footerQuote,douban,repo,scene,guestbook,backdrop:files[0]}
   return text.replace(/\{\{(\w+)\}\}/g,(_,key)=>escape(vars[key]))
 }

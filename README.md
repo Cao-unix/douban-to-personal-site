@@ -4,7 +4,7 @@
 
 Build a monthly timeline of the films and series you watched, books you read, albums you heard and games you played. Visitors can browse by month, search by title or creator, explore five-star picks and leave public messages about individual works.
 
-The site runs as static files on GitHub Pages. A small local dashboard handles sync, preview and publishing. The dashboard and website use Chinese labels. No npm packages, database or Douban password are needed.
+The site runs as static files on GitHub Pages. A small local dashboard handles sync, preview and publishing. The dashboard and website use Chinese labels. The local tools need no npm packages or Douban password. To accept messages without sign-in, connect a separate [guestbook service](examples/guestbook/).
 
 ![Local dashboard with example data](docs/manager.png)
 
@@ -28,7 +28,7 @@ npm run manage
 
 ## Publish on GitHub Pages
 
-Install [Git](https://git-scm.com/downloads) and [GitHub CLI](https://cli.github.com/). Sign in with the account that owns your website repository. Choose a new, empty, public repository with Issues enabled and `main` as its default branch. Replace `your-login/collection` with the value from setup.
+Install [Git](https://git-scm.com/downloads) and [GitHub CLI](https://cli.github.com/). Sign in with the account that owns your website repository. Choose a new, empty, public repository with `main` as its default branch. Replace `your-login/collection` with the value from setup.
 
 ```sh
 gh auth login
@@ -43,9 +43,27 @@ The site appears at `https://your-login.github.io/collection/` after GitHub fini
 
 ## Make it yours
 
-- Edit `site.config.mjs` and restart the dashboard to change the display name, sentence or website repository. See [the example configuration](site.example.mjs). All four fields are public. Use a separate project directory for a different Douban account.
+- Edit `site.config.mjs` and restart the dashboard to change the display name, sentence or website repository. See [the example configuration](site.example.mjs). Treat these settings as public and keep secrets out of this file. Use a separate project directory for a different Douban account.
 - Replace the default star field with an image you can publish by saving `assets/background.webp`. A wide image with a dark left side works well. The live example uses a separate layered wallpaper, which is excluded from this source distribution.
-- Visitors submit public guestbook entries as GitHub Issues. They review the post on GitHub and sign in there. Open issues whose titles start with `留言 · ` appear on the site. Closing an issue hides it from the site while leaving the GitHub thread accessible. No access token is sent to visitors.
+
+### Guestbook
+
+Add or replace the optional `guestbook` field inside the object exported by `site.config.mjs`. Restart the dashboard and publish again after editing.
+
+```js
+guestbook: {
+  endpoint: 'https://example.org/messages',
+  posts: [
+    { date: '2026-01-01', body: 'Welcome to my collection.' },
+    { date: '2026-01-02', body: 'What should I read next?' }
+  ]
+},
+```
+
+- **Owner posts** appear above visitor messages in the order listed, signed with your site's `name`. Omit `posts` to leave this section empty. Set `quote` and `footerQuote` to `''` to keep the header and footer clear.
+- **Messages without sign-in** require a live service. Deploy the [example backend](examples/guestbook/) separately and replace the sample `endpoint` with its public HTTPS message URL. Leave out credentials, query strings and fragments. Anyone can read posted messages. Visitors can delete their messages in the same browser while it retains the deletion key.
+- **Legacy GitHub Issues** mode applies only when `endpoint` is empty or omitted. Enable Issues on the website repository for this mode. Visitors sign in on GitHub to post. Open issues with titles starting with `留言 · ` appear on the site. Closing an issue hides it from the site while leaving the thread accessible on GitHub.
+- **Local and offline previews** keep visitor messages separate from the public service, even with an endpoint configured.
 
 ## Commands
 
