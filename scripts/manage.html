@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理网站</title>
+<style nonce="MANAGER_NONCE">
+:root{color-scheme:dark;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#eaf3ff;background:#060c19}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 85% 65% at 70% 0%,#132f5e88,transparent)}
+main{width:min(760px,91%);margin:auto;padding:clamp(28px,7vh,96px) 0}
+header,.row,nav,.brand,.actions{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{margin-bottom:38px}
+.brand{gap:14px;font-size:20px;font-weight:630}
+.planet{width:29px;height:29px;margin:0 6px;border-radius:50%;background:linear-gradient(135deg,#fff 7%,#8ec7ff 30%,#4170c0 60%,#111c4b);transform:rotate(-31deg);box-shadow:0 0 18px #569cff48}
+.planet:before{content:'';position:absolute;inset:8px -9px;border:1px solid white;border-radius:100%;clip-path:polygon(0 0,20% 0,20% 50%,80% 50%,80% 0,100% 0,100% 100%,0 100%)}
+a{color:#b9d5ff;text-decoration:none;font-size:14px}
+a:hover{text-decoration:underline}
+a:not([href]){opacity:.45;pointer-events:none}
+section{padding:clamp(19px,4vw,32px);border-radius:21px;border:1px solid #81affc30;background:linear-gradient(115deg,#122445ad,#0c162ab3);box-shadow:0 16px 55px #040a1640}
+h1,h2,p{margin:0}
+h1{font-size:26px;font-weight:590}
+p,small,label{font-size:14px;color:#aabcd7}
+#profile{font-size:13px;overflow-wrap:anywhere}
+#total{font-size:42px;letter-spacing:-2px;line-height:1.2;margin-right:10px;color:white;font-weight:550}
+#numbers{display:flex;flex-wrap:wrap;gap:8px 26px;font-variant-numeric:tabular-nums}
+#privacy{margin:20px 0;border-top:1px solid #89b3ff24;padding-top:18px}
+.actions{justify-content:flex-start;gap:12px}
+button{border-radius:11px;padding:11px 22px;background:#233555;border:1px solid #91bcff42;color:white;font:inherit;font-weight:550;cursor:pointer}
+button:hover:not(:disabled){filter:brightness(1.15)}
+button:disabled{opacity:.48;cursor:default}
+#sync{background:#2666d1;border-color:#619af6}
+label{display:flex;align-items:center;gap:5px;margin-left:auto;cursor:pointer}
+input{accent-color:#5699fb;width:15px;height:15px}
+#hint{font-size:13px;margin-top:13px}
+#status{display:flex;align-items:center;gap:10px;margin:23px 0 0;font-weight:530}
+#status:before{content:'';width:8px;height:8px;border-radius:50%;background:#6de5c0;box-shadow:0 0 12px #6de5c077}
+#status[data-state=failed]:before{background:#ff9b74;box-shadow:none}
+#status[data-state=running]:before{background:#83bcff;animation:pulse .8s infinite alternate}
+@keyframes pulse{to{opacity:.4;box-shadow:0 0 0 5px #4994ff44}}
+details{margin:20px 0;color:#aabcd7;font-size:13px}
+summary{cursor:pointer;width:fit-content}
+pre{color:#d4e2f5;border-radius:12px;padding:18px;max-height:190px;background:#050c18;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:590px){.actions button{padding:11px 9px;flex:1;white-space:nowrap}label{width:100%;margin:4px 0}header{margin-bottom:26px}h1{font-size:23px}#numbers{gap:6px 15px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><i class="planet"></i><span id="name">Douban</span></div>
+    <nav><a id="preview" target="_blank" rel="noreferrer">本地预览 ↗</a><a id="online" target="_blank" rel="noreferrer">线上网站 ↗</a></nav>
+  </header>
+  <div class="row"><h1>管理网站</h1><p id="profile"></p></div>
+  <br>
+  <section>
+    <div class="row">
+      <p><strong id="total">—</strong>件作品</p>
+      <p id="numbers"></p>
+    </div>
+    <p id="privacy"></p>
+    <div class="actions">
+      <button id="sync" disabled>更新豆瓣</button>
+      <button id="publish" disabled>发布到 GitHub</button>
+      <label><input id="full" type="checkbox" disabled>全量核对</label>
+    </div>
+    <p id="hint">更新只写入本机。预览满意后，点击发布即可更新线上网站。</p>
+  </section>
+  <div role="status" id="status">正在连接本地服务…</div>
+  <details hidden><summary>运行记录</summary><pre></pre></details>
+</main>
+<script nonce="MANAGER_NONCE">
+const $=id=>document.getElementById(id)
+const labels={sync:'更新豆瓣',full:'全量更新',publish:'发布网站'}
+const log=document.querySelector('pre'),details=document.querySelector('details')
+let timer,info,lastState=''
+function controls(busy){
+  $('sync').disabled=$('full').disabled=busy
+  $('publish').disabled=busy||!info?.publicCount||!info?.repo
+}
+function status(state,message){
+  $('status').dataset.state=state
+  $('status').textContent=message
+}
+function show(data){
+  const {name,repo,douban,total,publicCount,counts,preview,state,action,logs}=data
+  info=data
+  $('name').textContent=name||'Douban'
+  $('profile').textContent='豆瓣 '+(douban||'未设置')+'  ·  仅本机可用'
+  $('preview').href=preview
+  if(!total)$('preview').removeAttribute('href')
+  const [owner,project]=(repo||'').split('/')
+  if(owner&&project)$('online').href='https://'+owner.toLowerCase()+'.github.io/'+(project.toLowerCase()===owner.toLowerCase()+'.github.io'?'':project+'/')
+  $('total').textContent=total
+  $('numbers').replaceChildren(...Object.entries({movie:'电影',book:'书籍',music:'音乐',game:'游戏'}).map(([k,v])=>{
+    const span=document.createElement('span')
+    span.textContent=v+' '+counts[k]
+    return span
+  }))
+  $('privacy').textContent=total?'可发布 '+publicCount+' 件'+(total>publicCount?'，另有 '+(total-publicCount)+' 件仅本机可见':'')+'。不上传个人短评和预览留言。':'还没有作品。请先在配置中填写豆瓣 ID，再点「更新豆瓣」。'
+  controls(state==='running')
+  const messages={idle:'本地服务已就绪',running:labels[action]+'中，请保持终端窗口开启…',failed:labels[action]+'未完成，请查看运行记录。',done:action==='publish'?'发布命令已完成。GitHub Pages 可能需要几分钟刷新。':'更新完成，打开本地预览即可查看。'}
+  status(state,messages[state])
+  details.hidden=!logs
+  if(logs!==log.textContent){
+    log.textContent=logs
+    log.scrollTop=log.scrollHeight
+  }
+  if(state!==lastState)details.open=state==='failed'||state==='running'
+  lastState=state
+}
+async function refresh(){
+  clearTimeout(timer)
+  try{
+    const res=await fetch('/status')
+    const data=await res.json()
+    if(!res.ok)throw Error(data.error||'无法读取数据。')
+    show(data)
+    if(data.state==='running')timer=setTimeout(refresh,1000)
+  }catch(e){
+    controls(true)
+    status('failed',e instanceof TypeError?'本地服务已断开，请重新打开管理网站。':e.message)
+  }
+}
+async function start(task){
+  if(task==='publish'&&!confirm('确定要将 '+info.publicCount+' 件公开作品和星级发布到 '+info.repo+' 吗？任何人都能访问。'))return
+  controls(true)
+  const headers={'X-Manager':'MANAGER_NONCE'}
+  if(task==='publish')headers['X-Confirm']='publish'
+  try{
+    const res=await fetch('/'+task,{method:'POST',headers})
+    if(!res.ok&&res.status!==409)throw Error()
+    await refresh()
+  }catch{
+    status('failed','请求未成功，请刷新管理页面后重试。')
+  }
+}
+$('sync').onclick=()=>start($('full').checked?'full':'sync')
+$('publish').onclick=()=>start('publish')
+$('full').onchange=()=>$('hint').textContent=$('full').checked?'会逐页读取全部公开记录，可能需要几分钟。更新后仍需单独发布。':'更新只写入本机。预览满意后，点击发布即可更新线上网站。'
+refresh()
+</script>
+</body>
+</html>

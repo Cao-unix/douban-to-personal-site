@@ -1,0 +1,17 @@
+.cache/
+node_modules/
+.DS_Store
+.env*
+Thumbs.db
+*.log
+dist/
+site.config.mjs
+data/
+assets/covers/
+assets/wall/
+assets/background.webp
+*.html.local
+/*.html
+!/index.html
+*.zip
+ILLUSTRATION.md

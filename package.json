@@ -1,0 +1,21 @@
+{
+  "name": "douban-to-personal-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turn your Douban collection into a personal website.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "start": "node scripts/preview.mjs",
+    "premanage": "node scripts/setup.mjs",
+    "manage": "node scripts/manage.mjs",
+    "build": "node scripts/build.mjs",
+    "sync": "node scripts/sync.mjs && node scripts/build.mjs",
+    "sync:full": "node scripts/sync.mjs --full && node scripts/build.mjs",
+    "deploy": "node scripts/publish.mjs",
+    "pretest": "node scripts/setup.mjs --demo",
+    "test": "node --test scripts/*.test.mjs"
+  }
+}
